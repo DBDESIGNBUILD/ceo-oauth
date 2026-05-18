@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CEO Dashboard — Exact Online verbinden…</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background: linear-gradient(135deg, #007AFF 0%, #3A2A53 100%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 16px;
+    padding: 36px 40px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  }
+  .logo {
+    width: 64px; height: 64px;
+    background: #fff;
+    color: #007AFF;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 18px;
+    letter-spacing: 0.02em;
+  }
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  p { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.85); margin-bottom: 12px; }
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .manual { display:none; margin-top: 20px; padding: 16px; background: rgba(0,0,0,0.2); border-radius: 10px; }
+  .manual h3 { font-size: 14px; margin-bottom: 8px; }
+  .code-box {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    background: #000;
+    color: #46A194;
+    padding: 12px;
+    border-radius: 6px;
+    word-break: break-all;
+    user-select: all;
+    margin: 8px 0;
+  }
+  button {
+    background: #fff;
+    color: #007AFF;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { opacity: 0.9; }
+  .err { color: #fca5a5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">CEO</div>
+  <h1 id="title"><span class="spinner"></span>Verbinden met dashboard…</h1>
+  <p id="msg">Exact Online heeft je login bevestigd. Doorsturen naar je lokale dashboard…</p>
+
+  <div class="manual" id="manual">
+    <h3>Automatische redirect mislukt?</h3>
+    <p>Geen probleem — kopieer de code hieronder en plak in je terminal:</p>
+    <div class="code-box" id="code"></div>
+    <button onclick="copyCode()">📋 Kopieer code</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const state = params.get('state') || '';
+  const error = params.get('error');
+
+  const titleEl = document.getElementById('title');
+  const msgEl = document.getElementById('msg');
+  const manualEl = document.getElementById('manual');
+  const codeEl = document.getElementById('code');
+
+  if (error) {
+    titleEl.innerHTML = '<span class="err">✗ Verbinding mislukt</span>';
+    msgEl.textContent = 'Exact gaf een fout terug: ' + error;
+    return;
+  }
+
+  if (!code) {
+    titleEl.innerHTML = '<span class="err">✗ Geen autorisatie-code</span>';
+    msgEl.textContent = 'Deze pagina werd geopend zonder geldige code-parameter.';
+    return;
+  }
+
+  codeEl.textContent = code;
+
+  // Bouw localhost-URL
+  const target = 'http://localhost:8765/callback?'
+    + 'code=' + encodeURIComponent(code)
+    + '&state=' + encodeURIComponent(state);
+
+  // Automatische redirect (browser staat redirect van https→http://localhost toe)
+  window.location.replace(target);
+
+  // Fallback na 2.5s: toon manual copy
+  setTimeout(function() {
+    titleEl.innerHTML = '⚠ Automatische redirect lijkt geblokkeerd';
+    msgEl.textContent = 'Geen probleem — kopieer de code hieronder, plak in je terminal, druk Enter.';
+    manualEl.style.display = 'block';
+  }, 2500);
+
+  window.copyCode = function() {
+    navigator.clipboard.writeText(code).then(function() {
+      const btn = event.target;
+      const orig = btn.textContent;
+      btn.textContent = '✓ Gekopieerd';
+      setTimeout(function(){ btn.textContent = orig; }, 1500);
+    });
+  };
+})();
+</script>
+</body>
+</html>
